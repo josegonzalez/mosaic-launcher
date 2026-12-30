@@ -47,20 +47,23 @@ make pak              # build/Launcher.pak.zip from whatever is built
 The desktop build runs natively on macOS (Homebrew) or Linux:
 
 ```shell
-brew install gcc make sdl2_image sdl2_ttf libsamplerate sqlite
+brew bundle          # macOS, installs what the Brewfile lists
 make desktop
 make run-desktop      # uses upstream's fake SD card at /var/tmp/nextui/sdcard
 ```
+
+The `Brewfile` also has the tools for the tests, the plugins that use the computer's own programs or libraries, and the screenshots. Device builds need Docker or podman as well, which it leaves to you.
 
 On macOS, upstream symlinks Homebrew gcc into `/usr/local/bin` with sudo. This project keeps those symlinks in `build/host-bin/` instead.
 
 ## Tests
 
 ```shell
-brew install bats-core shellcheck gettext
 make lint
 make test
 ```
+
+On macOS, `brew bundle` installs the tools these need (bats-core, shellcheck and gettext).
 
 The bats tests run the pak scripts against a fake SD card, with a fake `mount` that copies files the way a bind mount looks from outside. The C tests in `tests/c/` cover launcher code that doesn't need a display; they compile against the desktop platform headers, so they need SDL2's headers (`brew install sdl2`, or `libsdl2-dev`) but never open a window. `tests/c/makefile` builds every `test_<name>.c`; a test that needs more than its own source and the SDK header, such as a plugin's model file, the launcher's sources or extra flags, has its rule in `tests/c/<name>.mk`, which the makefile includes by wildcard. A plugin that reads the card index is tested against `tests/c/fakeindex.h`, which answers its index calls from the launcher's own `indexmodel.c` over the test's fixture card.
 
